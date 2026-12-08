@@ -16,6 +16,8 @@ public:
     operator FaceAnimal() const;
     operator FaceBackground() const;
 private:
+    FaceAnimal animal;
+    FaceBackground background;
     Card(FaceAnimal, FaceBackground);
 };
 
