@@ -10,6 +10,7 @@ class Rubis {
 public:
     operator int() const;
 private:
+    int value; // number of rubies (1-4)
     explicit Rubis(int);
 };
 
