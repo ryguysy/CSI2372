@@ -21,6 +21,7 @@ public:
     void setCurrentCard(const Card*);
     Card* getCard(const Letter&, const Number&);
     void setCard(const Letter&, const Number&, Card*);
+    Board& getBoard();
     const Board& getBoard() const;
 private:
     Board board;
