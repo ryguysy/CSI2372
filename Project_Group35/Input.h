@@ -3,7 +3,6 @@
 #ifndef INPUT_H
 #define INPUT_H
 
-#include <functional>
 #include <string>
 #include "Board.h"
 
@@ -18,12 +17,6 @@ bool readYesNo(const std::string& prompt);
 
 /* Asks until the user types a card position such as B4. */
 Position readPosition(const std::string& prompt);
-
-/* Asks until the user types a position for which allowed(position) is true.
-   Prints the error message when the position is not allowed. */
-Position readPosition(const std::string& prompt,
-                      const std::function<bool(const Position&)>& allowed,
-                      const std::string& error);
 
 /* Converts a position to text, e.g. "B4". */
 std::string toString(const Position&);

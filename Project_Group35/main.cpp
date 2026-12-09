@@ -1,11 +1,9 @@
 /* main.cpp - Memoarrr! game loop.
    Asks for the game mode and players, then plays 7 rounds and prints the winner. */
 
-#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -69,9 +67,12 @@ void revealCardsInFront(Game& game) {
 bool hasCardToPick(const Game& game, const Rules& rules) {
     const Board& board = game.getBoard();
     const std::vector<Position>& positions = Board::allPositions();
-    return std::any_of(positions.begin(), positions.end(), [&](const Position& p) {
-        return !board.isFaceUp(p.letter, p.number) && !rules.isBlocked(p);
-    });
+    for (std::size_t i = 0; i < positions.size(); ++i) {
+        if (!board.isFaceUp(positions[i].letter, positions[i].number) && !rules.isBlocked(positions[i])) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /* Asks the player for a face-down card that is not blocked.
@@ -81,9 +82,13 @@ bool hasCardToPick(const Game& game, const Rules& rules) {
    Returns: Position - the chosen card */
 Position pickCard(const Game& game, const Rules& rules, const Player& player) {
     const Board& board = game.getBoard();
-    return readPosition(player.getName() + ", choose a card to turn over (e.g. B4): ",
-        [&](const Position& p) { return !board.isFaceUp(p.letter, p.number) && !rules.isBlocked(p); },
-        "That card is already face up or is blocked. Choose another one.");
+    const std::string prompt = player.getName() + ", choose a card to turn over (e.g. B4): ";
+    Position pos = readPosition(prompt);
+    while (board.isFaceUp(pos.letter, pos.number) || rules.isBlocked(pos)) {
+        std::cout << "That card is already face up or is blocked. Choose another one.\n";
+        pos = readPosition(prompt);
+    }
+    return pos;
 }
 
 /* Plays one player's turn. The player turns over a card; if it does not match they are out.
@@ -120,9 +125,12 @@ void playTurn(Game& game, Rules& rules, Player& player) {
    Returns: Player& - the round winner */
 Player& roundWinner(Game& game) {
     const std::vector<Player>& players = game.getPlayers();
-    const auto winner = std::find_if(players.begin(), players.end(),
-        [](const Player& p) { return p.isActive(); });
-    return game.getPlayer(winner->getSide());
+    for (std::size_t i = 0; i < players.size(); ++i) {
+        if (players[i].isActive()) {
+            return game.getPlayer(players[i].getSide());
+        }
+    }
+    throw std::logic_error("No player left in the round");
 }
 
 /* Plays one round until a single player is left, then gives that player a rubis.
@@ -155,8 +163,16 @@ void playRound(Game& game, Rules& rules) {
    game: const Game& - the finished game */
 void printResults(const Game& game) {
     std::vector<Player> players = game.getPlayers();
-    std::stable_sort(players.begin(), players.end(),
-        [](const Player& a, const Player& b) { return a.getNRubies() < b.getNRubies(); });
+    // Insertion sort: players with the same number of rubies keep their order.
+    for (std::size_t i = 1; i < players.size(); ++i) {
+        Player current = players[i];
+        std::size_t j = i;
+        while (j > 0 && players[j - 1].getNRubies() > current.getNRubies()) {
+            players[j] = players[j - 1];
+            --j;
+        }
+        players[j] = current;
+    }
 
     std::cout << "\n===== Final score =====\n";
     for (Player& player : players) {
@@ -185,14 +201,20 @@ int main() {
         const bool expertDisplay = readYesNo("Play with expert display mode?");
         const bool expertRules = readYesNo("Play with expert rules mode?");
 
+        ExpertBoardDisplay expertBoardDisplay;
+        Rules baseRules;
+        ExpertRules expertGameRules;
+        Rules* rules = &baseRules;
+        if (expertRules) {
+            rules = &expertGameRules;
+        }
+
         Game game;
         addPlayers(game);
         RubisDeck::make_RubisDeck().shuffle();
-
         if (expertDisplay) {
-            game.getBoard().setDisplay(std::make_shared<ExpertBoardDisplay>());
+            game.getBoard().setDisplay(&expertBoardDisplay);
         }
-        std::unique_ptr<Rules> rules(expertRules ? new ExpertRules() : new Rules());
 
         std::cout << game;
         while (!rules->gameOver(game)) {

@@ -2,7 +2,6 @@
 
 #include "ExpertRules.h"
 
-#include <algorithm>
 #include <iostream>
 #include <vector>
 #include "Input.h"
@@ -13,6 +12,19 @@ namespace {
    Returns: bool - true if both are the same square */
 bool samePosition(const Position& a, const Position& b) {
     return a.letter == b.letter && a.number == b.number;
+}
+
+/* Checks whether a position is in a list.
+   list: const std::vector<Position>& - the positions to search
+   pos: const Position& - the position to look for
+   Returns: bool - true if pos is in the list */
+bool contains(const std::vector<Position>& list, const Position& pos) {
+    for (std::size_t i = 0; i < list.size(); ++i) {
+        if (samePosition(list[i], pos)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /* Turns a card face up or face down.
@@ -50,12 +62,11 @@ public:
             std::cout << ' ' << toString(n);
         }
         std::cout << '\n';
-        const Position other = readPosition("Swap with: ",
-            [&](const Position& p) {
-                return std::any_of(neighbours.begin(), neighbours.end(),
-                    [&](const Position& n) { return samePosition(n, p); });
-            },
-            "That card is not next to the octopus.");
+        Position other = readPosition("Swap with: ");
+        while (!contains(neighbours, other)) {
+            std::cout << "That card is not next to the octopus.\n";
+            other = readPosition("Swap with: ");
+        }
 
         Board& board = game.getBoard();
         Card* octopus = board.getCard(pos.letter, pos.number);
@@ -86,11 +97,11 @@ public:
         if (!readYesNo("Penguin! Turn a face-up card face down?")) {
             return false;
         }
-        const Position chosen = readPosition("Card to turn face down: ",
-            [&](const Position& p) {
-                return board.isFaceUp(p.letter, p.number) && !samePosition(p, pos);
-            },
-            "Choose a face-up card other than the penguin.");
+        Position chosen = readPosition("Card to turn face down: ");
+        while (!board.isFaceUp(chosen.letter, chosen.number) || samePosition(chosen, pos)) {
+            std::cout << "Choose a face-up card other than the penguin.\n";
+            chosen = readPosition("Card to turn face down: ");
+        }
         game.getBoard().turnFaceDown(chosen.letter, chosen.number);
         std::cout << board << '\n';
         return false;
@@ -108,9 +119,12 @@ public:
         if (board.getFaceUpPositions().size() >= Board::NUM_CARDS) {
             return false; // nothing left to block
         }
-        const Position chosen = readPosition("Walrus! Choose a face-down card to block for the next player: ",
-            [&](const Position& p) { return !board.isFaceUp(p.letter, p.number); },
-            "Choose a face-down card.");
+        const std::string prompt = "Walrus! Choose a face-down card to block for the next player: ";
+        Position chosen = readPosition(prompt);
+        while (board.isFaceUp(chosen.letter, chosen.number)) {
+            std::cout << "Choose a face-down card.\n";
+            chosen = readPosition(prompt);
+        }
         rules.blockForNextPlayer(chosen);
         return false;
     }
@@ -138,15 +152,16 @@ public:
     }
 };
 
-}
+// One object for each power.
+CrabPower crabPower;
+PenguinPower penguinPower;
+OctopusPower octopusPower;
+TurtlePower turtlePower;
+WalrusPower walrusPower;
 
-/* Creates the expert rules and links each animal to its power. */
-ExpertRules::ExpertRules() {
-    powers[Octopus].reset(new OctopusPower());
-    powers[Penguin].reset(new PenguinPower());
-    powers[Walrus].reset(new WalrusPower());
-    powers[Crab].reset(new CrabPower());
-    powers[Turtle].reset(new TurtlePower());
+// The power of each animal, in the same order as the FaceAnimal enumeration.
+const CardPower* const powers[] = { &crabPower, &penguinPower, &octopusPower, &turtlePower, &walrusPower };
+
 }
 
 /* Finds whose turn it is. A walrus block now applies to this player,
@@ -181,7 +196,7 @@ bool ExpertRules::isBlocked(const Position& pos) const {
    Returns: bool - true if the player must turn over another card (crab) */
 bool ExpertRules::applyPower(Game& game, const Position& pos) {
     const FaceAnimal animal = *game.getCard(pos.letter, pos.number);
-    return powers.at(animal)->apply(game, *this, pos);
+    return powers[animal]->apply(game, *this, pos);
 }
 
 /* Blocks a card for the next player (walrus).

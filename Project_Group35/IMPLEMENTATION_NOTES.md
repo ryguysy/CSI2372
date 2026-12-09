@@ -65,10 +65,12 @@ The specification asks to avoid `switch`/branching where possible:
 - The two display modes are two classes (`BoardDisplay`, `ExpertBoardDisplay`) chosen once
   at startup (strategy pattern), not checked every time the board is printed.
 - The rules are two classes (`Rules`, `ExpertRules`) chosen once at startup.
-- Each animal power is its own class (`OctopusPower`, `PenguinPower`, ...). `ExpertRules`
-  stores them in a `std::map<FaceAnimal, std::unique_ptr<CardPower>>` and looks up the
-  power of the card that was turned over. Adding a new animal power means adding one class
-  and one map entry.
+- Each animal power is its own class (`OctopusPower`, `PenguinPower`, ...) derived from the
+  abstract class `CardPower`. `ExpertRules.cpp` keeps an array of `CardPower*` indexed by
+  `FaceAnimal`, so the power of the card that was turned over is found with
+  `powers[animal]`, and the right `apply` is chosen through the virtual function.
+- The display mode and the rules are chosen once in `main` by pointing a base-class pointer
+  (`const BoardDisplay*`, `Rules*`) at the right object.
 
 ## Game flow (main.cpp)
 

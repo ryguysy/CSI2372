@@ -4,7 +4,6 @@
 #define BOARD_H
 
 #include <iostream>
-#include <memory>
 #include <string>
 #include <vector>
 #include "Card.h"
@@ -42,7 +41,7 @@ public:
 
     const std::vector<Position>& getFaceUpPositions() const; // face-up cards, in the order turned up
     const BoardDisplay& getDisplay() const;
-    void setDisplay(std::shared_ptr<const BoardDisplay>);    // choose normal or expert display
+    void setDisplay(const BoardDisplay*);                    // choose normal or expert display
 
     static bool isValidPosition(int row, int col);       // false outside the grid or at the centre
     static const std::vector<Position>& allPositions();  // the 24 card positions
@@ -52,7 +51,7 @@ private:
     bool faceUp[SIZE][SIZE] = {};
     std::string display[DISPLAY_ROWS]; // the screen display ("array of strings")
     std::vector<Position> faceUpOrder;
-    std::shared_ptr<const BoardDisplay> displayMode;
+    const BoardDisplay* displayMode;   // not owned by the board
 
     static void checkRange(const Letter&, const Number&); // throws OutOfRange
     void updateDisplay(const Letter&, const Number&);     // redraws one card in display

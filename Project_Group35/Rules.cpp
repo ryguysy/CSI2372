@@ -2,7 +2,6 @@
 
 #include "Rules.h"
 
-#include <algorithm>
 #include <stdexcept>
 
 /* Checks the card just turned over. The first card of a round always matches.
@@ -28,8 +27,13 @@ bool Rules::gameOver(const Game& game) const {
    Returns: bool - true if only one player is still active */
 bool Rules::roundOver(const Game& game) const {
     const std::vector<Player>& players = game.getPlayers();
-    return std::count_if(players.begin(), players.end(),
-        [](const Player& p) { return p.isActive(); }) <= 1;
+    int active = 0;
+    for (std::size_t i = 0; i < players.size(); ++i) {
+        if (players[i].isActive()) {
+            ++active;
+        }
+    }
+    return active <= 1;
 }
 
 /* Finds whose turn it is, going around the table in order and skipping inactive players.

@@ -8,8 +8,6 @@
 #ifndef EXPERTRULES_H
 #define EXPERTRULES_H
 
-#include <map>
-#include <memory>
 #include "Rules.h"
 
 class ExpertRules;
@@ -25,8 +23,6 @@ public:
 
 class ExpertRules : public Rules {
 public:
-    ExpertRules();
-
     const Player& getNextPlayer(const Game&) override;
     void startRound() override;
     bool isBlocked(const Position&) const override;
@@ -39,7 +35,6 @@ public:
     void skipNextPlayer();
 
 private:
-    std::map<FaceAnimal, std::unique_ptr<CardPower>> powers;
     bool hasPendingBlock = false; // set by the walrus, used by the next player
     Position pendingBlock{};
     bool hasBlock = false;        // the block that applies to the current player

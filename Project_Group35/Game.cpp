@@ -2,27 +2,7 @@
 
 #include "Game.h"
 
-#include <algorithm>
 #include <stdexcept>
-
-namespace {
-
-/* Finds the player on a side. Works for both const and non-const player lists.
-   players: the list of players to search
-   side: Side - the side to look for
-   Returns: a reference to the player on that side
-   Throws: std::out_of_range if nobody sits on that side */
-template <class Players>
-auto& findPlayer(Players& players, Side side) {
-    auto found = std::find_if(players.begin(), players.end(),
-        [side](const Player& p) { return p.getSide() == side; });
-    if (found == players.end()) {
-        throw std::out_of_range("No player on that side");
-    }
-    return *found;
-}
-
-}
 
 /* Returns: int - the current round (0-6; 7 means the game is over). */
 int Game::getRound() const {
@@ -45,7 +25,12 @@ void Game::addPlayer(const Player& player) {
    Returns: Player& - the player sitting on that side
    Throws: std::out_of_range if nobody sits on that side */
 Player& Game::getPlayer(Side side) {
-    return findPlayer(players, side);
+    for (std::size_t i = 0; i < players.size(); ++i) {
+        if (players[i].getSide() == side) {
+            return players[i];
+        }
+    }
+    throw std::out_of_range("No player on that side");
 }
 
 /* Read-only version of getPlayer.
@@ -53,7 +38,12 @@ Player& Game::getPlayer(Side side) {
    Returns: const Player& - the player sitting on that side
    Throws: std::out_of_range if nobody sits on that side */
 const Player& Game::getPlayer(Side side) const {
-    return findPlayer(players, side);
+    for (std::size_t i = 0; i < players.size(); ++i) {
+        if (players[i].getSide() == side) {
+            return players[i];
+        }
+    }
+    throw std::out_of_range("No player on that side");
 }
 
 /* Returns: const std::vector<Player>& - all players in turn order. */

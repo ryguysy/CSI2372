@@ -2,7 +2,6 @@
 
 #include "Board.h"
 
-#include <algorithm>
 #include "BoardDisplay.h"
 #include "CardDeck.h"
 
@@ -12,12 +11,15 @@ const int CARD_WIDTH = 3;     // a card is 3x3 characters
 const int CARD_SPACING = 4;   // card width plus one space
 const std::string FACE_DOWN = "zzz";
 
+// The display used unless the expert display is chosen.
+BoardDisplay normalDisplay;
+
 }
 
 /* Creates the board: fills every position except the centre with a card
    from the shuffled CardDeck. All cards start face down.
    Throws: NoMoreCards if the deck runs out of cards */
-Board::Board() : displayMode(std::make_shared<BoardDisplay>()) {
+Board::Board() : displayMode(&normalDisplay) {
     for (std::string& row : display) {
         row = std::string(DISPLAY_WIDTH, ' ');
     }
@@ -44,17 +46,16 @@ bool Board::isValidPosition(int row, int col) {
 
 /* Returns: const std::vector<Position>& - the 24 card positions, row by row (A1, A2, ..., E5). */
 const std::vector<Position>& Board::allPositions() {
-    static const std::vector<Position> positions = [] {
-        std::vector<Position> result;
+    static std::vector<Position> positions;
+    if (positions.empty()) {
         for (int row = 0; row < SIZE; ++row) {
             for (int col = 0; col < SIZE; ++col) {
                 if (isValidPosition(row, col)) {
-                    result.push_back({ static_cast<Letter>(row), static_cast<Number>(col) });
+                    positions.push_back({ static_cast<Letter>(row), static_cast<Number>(col) });
                 }
             }
         }
-        return result;
-    }();
+    }
     return positions;
 }
 
@@ -98,9 +99,12 @@ bool Board::turnFaceDown(const Letter& letter, const Number& number) {
         return false;
     }
     faceUp[letter][number] = false;
-    faceUpOrder.erase(std::remove_if(faceUpOrder.begin(), faceUpOrder.end(),
-        [&](const Position& p) { return p.letter == letter && p.number == number; }),
-        faceUpOrder.end());
+    for (std::size_t i = 0; i < faceUpOrder.size(); ++i) {
+        if (faceUpOrder[i].letter == letter && faceUpOrder[i].number == number) {
+            faceUpOrder.erase(faceUpOrder.begin() + i);
+            break;
+        }
+    }
     updateDisplay(letter, number);
     return true;
 }
@@ -156,8 +160,8 @@ const BoardDisplay& Board::getDisplay() const {
 }
 
 /* Changes how the board is printed.
-   newDisplay: std::shared_ptr<const BoardDisplay> - BoardDisplay or ExpertBoardDisplay */
-void Board::setDisplay(std::shared_ptr<const BoardDisplay> newDisplay) {
+   newDisplay: const BoardDisplay* - a BoardDisplay or ExpertBoardDisplay that outlives the board */
+void Board::setDisplay(const BoardDisplay* newDisplay) {
     displayMode = newDisplay;
 }
 

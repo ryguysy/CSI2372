@@ -65,23 +65,6 @@ Position readPosition(const std::string& prompt) {
     }
 }
 
-/* Asks until the user types a position that passes a check.
-   prompt: const std::string& - the text to show
-   allowed: function taking a Position and returning bool - true if the position may be chosen
-   error: const std::string& - the message shown when the position is not allowed
-   Returns: Position - the position typed */
-Position readPosition(const std::string& prompt,
-                      const std::function<bool(const Position&)>& allowed,
-                      const std::string& error) {
-    while (true) {
-        const Position pos = readPosition(prompt);
-        if (allowed(pos)) {
-            return pos;
-        }
-        std::cout << error << '\n';
-    }
-}
-
 /* Converts a position to text.
    pos: const Position& - the position
    Returns: std::string - e.g. "B4" */
