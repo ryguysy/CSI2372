@@ -13,20 +13,16 @@ const char backgroundInitials[] = { 'r', 'g', 'p', 'b', 'y' }; // FaceBackground
 
 }
 
-/* Creates a card. Private: only CardDeck (a friend) can create cards.
-   animal: FaceAnimal - the animal shown on the card
-   background: FaceBackground - the background colour of the card */
+// Creates a card from a FaceAnimal and a FaceBackground. Only CardDeck can call this.
 Card::Card(FaceAnimal animal, FaceBackground background) : animal(animal), background(background) {}
 
-/* Returns: int - the number of text rows used to display a card (always 3). */
+// Returns the number of display rows of a card (int, always 3).
 int Card::getNRows() const {
     return 3;
 }
 
-/* Returns one row of the card's 3x3 display, e.g. "yyy", "yWy", "yyy".
-   row: int - the row to return (0, 1 or 2)
-   Returns: std::string - the 3 characters of that row
-   Throws: std::out_of_range if row is not 0, 1 or 2 */
+/* Returns one row (int 0, 1 or 2) of the card's 3x3 display as a std::string,
+   e.g. "yyy", "yWy", "yyy". Throws std::out_of_range for any other row. */
 std::string Card::operator()(int row) const {
     if (row < 0 || row >= getNRows()) {
         throw std::out_of_range("Card row must be between 0 and 2");
@@ -38,12 +34,12 @@ std::string Card::operator()(int row) const {
     return rowString;
 }
 
-/* Returns: FaceAnimal - the animal on the card. */
+// Converts the card to its FaceAnimal.
 Card::operator FaceAnimal() const {
     return animal;
 }
 
-/* Returns: FaceBackground - the background colour of the card. */
+// Converts the card to its FaceBackground.
 Card::operator FaceBackground() const {
     return background;
 }

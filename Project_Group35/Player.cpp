@@ -9,64 +9,56 @@ const char* const sideNames[] = { "top", "bottom", "left", "right" };
 
 }
 
-/* Creates an active player with no rubies.
-   name: const std::string& - the player's name
-   side: Side - the side of the board the player sits on */
+// Creates an active player with no rubies, given a name (std::string) and a Side.
 Player::Player(const std::string& name, Side side) : name(name), side(side) {}
 
-/* Returns: std::string - the player's name. */
+// Returns the player's name (std::string).
 std::string Player::getName() const {
     return name;
 }
 
-/* Sets whether the player is still in the current round.
-   isActive: bool - true if the player is still in the round */
+// Sets whether the player is still in the current round (bool).
 void Player::setActive(bool isActive) {
     active = isActive;
 }
 
-/* Returns: bool - true if the player is still in the current round. */
+// Returns true if the player is still in the current round.
 bool Player::isActive() const {
     return active;
 }
 
-/* Returns: int - the number of rubies won so far. */
+// Returns the number of rubies won so far (int).
 int Player::getNRubies() const {
     return nRubies;
 }
 
-/* Adds the value of a rubis to the player's total.
-   rubis: const Rubis& - the rubis won */
+// Adds the value of a Rubis to the player's total.
 void Player::addRubis(const Rubis& rubis) {
     nRubies += rubis;
 }
 
-/* Chooses what is printed for the player.
-   endOfGame: bool - true prints the ruby count, false prints side and status */
+// true: print the ruby count (end of game); false: print the side and status.
 void Player::setDisplayMode(bool endOfGame) {
     this->endOfGame = endOfGame;
 }
 
-/* Returns: bool - true if the ruby count is printed (end of game). */
+// Returns the display mode (bool, true at the end of the game).
 bool Player::getDisplayMode() const {
     return endOfGame;
 }
 
-/* Returns: Side - the side of the board the player sits on. */
+// Returns the Side of the board the player sits on.
 Side Player::getSide() const {
     return side;
 }
 
-/* Changes the side of the board the player sits on.
-   newSide: Side - the new side */
+// Moves the player to another Side of the board.
 void Player::setSide(Side newSide) {
     side = newSide;
 }
 
-/* Prints "Name: left (active)" during the game, or "Name: 3 rubies" at the end.
-   os: std::ostream& - the stream to print to
-   player: const Player& - the player to print
-   Returns: std::ostream& - the same stream */
+/* Prints the player to os and returns os:
+   "Name: left (active)" during the game, "Name: 3 rubies" at the end. */
 std::ostream& operator<<(std::ostream& os, const Player& player) {
     os << player.getName() << ": ";
     if (player.getDisplayMode()) {

@@ -2,8 +2,7 @@
 
 #include "CardDeck.h"
 
-/* Creates one card for every animal/background combination (25 cards).
-   Private: use make_CardDeck() instead. */
+// Creates one card for every animal/background combination (25 cards).
 CardDeck::CardDeck() {
     const FaceAnimal animals[] = { Crab, Penguin, Octopus, Turtle, Walrus };
     const FaceBackground backgrounds[] = { Red, Green, Purple, Blue, Yellow };
@@ -14,7 +13,7 @@ CardDeck::CardDeck() {
     }
 }
 
-/* Returns: CardDeck& - the one and only CardDeck (created on the first call). */
+// Returns the one and only CardDeck, created on the first call.
 CardDeck& CardDeck::make_CardDeck() {
     static CardDeck deck;
     return deck;

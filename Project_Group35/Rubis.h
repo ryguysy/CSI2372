@@ -17,8 +17,7 @@ private:
 
 std::ostream& operator<<(std::ostream&, const Rubis&);
 
-/* Returns a ruby count as text with the right plural, e.g. "1 ruby" or "3 rubies".
-   count: int - the number of rubies */
+// Returns count (int) as a std::string with the right plural, e.g. "1 ruby" or "3 rubies".
 std::string rubiesText(int count);
 
 #endif

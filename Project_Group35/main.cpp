@@ -28,8 +28,7 @@ const Position cardsInFront[4][3] = {
     { { B, Five }, { C, Five }, { D, Five } },   // right
 };
 
-/* Asks for the number of players and their names, and adds them to the game.
-   game: Game& - the game to add the players to */
+// Asks for the number of players and their names, and adds them to the Game.
 void addPlayers(Game& game) {
     const int count = readInt("Number of players (2-4): ", 2, 4);
     for (int i = 0; i < count; ++i) {
@@ -38,13 +37,12 @@ void addPlayers(Game& game) {
     }
 }
 
-/* Pushes old output off the screen so other players cannot see it. */
+// Pushes old output off the screen so other players cannot see it.
 void hideScreen() {
     std::cout << std::string(60, '\n');
 }
 
-/* Shows each player, one at a time, the 3 cards in front of them, then turns them back down.
-   game: Game& - the game */
+// Shows each player, one at a time, the 3 cards in front of them, then turns them back down.
 void revealCardsInFront(Game& game) {
     Board& board = game.getBoard();
     for (const Player& player : game.getPlayers()) {
@@ -60,10 +58,7 @@ void revealCardsInFront(Game& game) {
     }
 }
 
-/* Checks whether there is a face-down card the current player is allowed to pick.
-   game: const Game& - the game
-   rules: const Rules& - the rules, used to check for blocked cards
-   Returns: bool - true if at least one card can be picked */
+// Returns true if there is a face-down card that the Rules let the current player pick.
 bool hasCardToPick(const Game& game, const Rules& rules) {
     const Board& board = game.getBoard();
     const std::vector<Position>& positions = Board::allPositions();
@@ -75,11 +70,7 @@ bool hasCardToPick(const Game& game, const Rules& rules) {
     return false;
 }
 
-/* Asks the player for a face-down card that is not blocked.
-   game: const Game& - the game
-   rules: const Rules& - the rules, used to check for blocked cards
-   player: const Player& - the player choosing
-   Returns: Position - the chosen card */
+// Asks the Player for a face-down card that is not blocked, and returns its Position.
 Position pickCard(const Game& game, const Rules& rules, const Player& player) {
     const Board& board = game.getBoard();
     const std::string prompt = player.getName() + ", choose a card to turn over (e.g. B4): ";
@@ -91,11 +82,8 @@ Position pickCard(const Game& game, const Rules& rules, const Player& player) {
     return pos;
 }
 
-/* Plays one player's turn. The player turns over a card; if it does not match they are out.
-   If the card has a power (expert rules) it is used, and a crab makes the player go again.
-   game: Game& - the game
-   rules: Rules& - the rules
-   player: Player& - the player whose turn it is */
+/* Plays one turn for player. The player turns over a card and is out if it does not match.
+   In expert rules the card's power is used, and a crab makes the player go again. */
 void playTurn(Game& game, Rules& rules, Player& player) {
     bool playAgain = true;
     while (playAgain && player.isActive()) {
@@ -120,9 +108,7 @@ void playTurn(Game& game, Rules& rules, Player& player) {
     }
 }
 
-/* Finds the only player still active at the end of a round.
-   game: Game& - the game
-   Returns: Player& - the round winner */
+// Returns the only Player still active at the end of a round.
 Player& roundWinner(Game& game) {
     const std::vector<Player>& players = game.getPlayers();
     for (std::size_t i = 0; i < players.size(); ++i) {
@@ -133,9 +119,7 @@ Player& roundWinner(Game& game) {
     throw std::logic_error("No player left in the round");
 }
 
-/* Plays one round until a single player is left, then gives that player a rubis.
-   game: Game& - the game
-   rules: Rules& - the rules */
+// Plays one round until a single player is left, then gives that player a rubis.
 void playRound(Game& game, Rules& rules) {
     game.getBoard().allFacesDown();
     for (const Player& player : game.getPlayers()) {
@@ -159,8 +143,7 @@ void playRound(Game& game, Rules& rules) {
     game.setRound(game.getRound() + 1);
 }
 
-/* Prints all players from fewest to most rubies, then the winner(s).
-   game: const Game& - the finished game */
+// Prints all players from fewest to most rubies, then the winner(s).
 void printResults(const Game& game) {
     std::vector<Player> players = game.getPlayers();
     // Insertion sort: players with the same number of rubies keep their order.
@@ -192,8 +175,7 @@ void printResults(const Game& game) {
 
 }
 
-/* Sets up the game from the user's choices and runs the main game loop.
-   Returns: int - 0 if the game finished normally, 1 on an error */
+// Sets up the game from the user's choices and runs the game loop. Returns 0, or 1 on an error.
 int main() {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     try {

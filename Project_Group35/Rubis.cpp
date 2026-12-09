@@ -2,26 +2,20 @@
 
 #include "Rubis.h"
 
-/* Creates a rubis. Private: only RubisDeck (a friend) can create rubis.
-   value: int - the number of rubies (1-4) */
+// Creates a rubis worth value (int, 1-4) rubies. Only RubisDeck can call this.
 Rubis::Rubis(int value) : value(value) {}
 
-/* Returns: int - the number of rubies (1-4). */
+// Converts the rubis to its number of rubies (int).
 Rubis::operator int() const {
     return value;
 }
 
-/* Prints a rubis, e.g. "3 rubies".
-   os: std::ostream& - the stream to print to
-   rubis: const Rubis& - the rubis to print
-   Returns: std::ostream& - the same stream */
+// Prints the rubis to os, e.g. "3 rubies", and returns os.
 std::ostream& operator<<(std::ostream& os, const Rubis& rubis) {
     return os << rubiesText(rubis);
 }
 
-/* Returns a ruby count as text with the right plural.
-   count: int - the number of rubies
-   Returns: std::string - e.g. "1 ruby" or "3 rubies" */
+// Returns count (int) as a std::string with the right plural, e.g. "1 ruby" or "3 rubies".
 std::string rubiesText(int count) {
     return std::to_string(count) + (count == 1 ? " ruby" : " rubies");
 }

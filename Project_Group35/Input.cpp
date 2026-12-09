@@ -7,10 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 
-/* Prints a prompt and reads one line.
-   prompt: const std::string& - the text to show
-   Returns: std::string - the line typed (without the newline)
-   Throws: std::runtime_error if the input has ended */
+// Prints prompt and returns the line typed (std::string). Throws std::runtime_error if input ends.
 std::string readLine(const std::string& prompt) {
     std::cout << prompt;
     std::string line;
@@ -20,10 +17,7 @@ std::string readLine(const std::string& prompt) {
     return line;
 }
 
-/* Asks until the user types a whole number in a range.
-   prompt: const std::string& - the text to show
-   min, max: int - the smallest and largest allowed values
-   Returns: int - the number typed */
+// Asks with prompt until the user types a whole number from min to max, and returns it (int).
 int readInt(const std::string& prompt, int min, int max) {
     while (true) {
         std::istringstream in(readLine(prompt));
@@ -36,9 +30,7 @@ int readInt(const std::string& prompt, int min, int max) {
     }
 }
 
-/* Asks a yes/no question until the user types y or n.
-   prompt: const std::string& - the question to show
-   Returns: bool - true for y, false for n */
+// Asks the yes/no question prompt until the user types y or n. Returns true for y.
 bool readYesNo(const std::string& prompt) {
     while (true) {
         const std::string answer = readLine(prompt + " (y/n): ");
@@ -48,9 +40,7 @@ bool readYesNo(const std::string& prompt) {
     }
 }
 
-/* Asks until the user types a card position such as B4 (not the empty centre C3).
-   prompt: const std::string& - the text to show
-   Returns: Position - the position typed */
+// Asks with prompt until the user types a card position such as B4, and returns it (Position).
 Position readPosition(const std::string& prompt) {
     while (true) {
         const std::string text = readLine(prompt);
@@ -65,9 +55,7 @@ Position readPosition(const std::string& prompt) {
     }
 }
 
-/* Converts a position to text.
-   pos: const Position& - the position
-   Returns: std::string - e.g. "B4" */
+// Returns a Position as text, e.g. "B4".
 std::string toString(const Position& pos) {
     return std::string(1, static_cast<char>('A' + pos.letter)) + static_cast<char>('1' + pos.number);
 }

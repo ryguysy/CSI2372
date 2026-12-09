@@ -29,4 +29,3 @@ Files:
     ExpertRules              - expert rules mode (animal powers)
     Input                    - helpers that read and check user input
     main.cpp                 - the game loop
-    IMPLEMENTATION_NOTES.md  - how the program is designed and why

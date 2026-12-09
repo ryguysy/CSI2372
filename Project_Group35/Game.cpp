@@ -4,26 +4,22 @@
 
 #include <stdexcept>
 
-/* Returns: int - the current round (0-6; 7 means the game is over). */
+// Returns the current round (int, 0-6; 7 once the game is over).
 int Game::getRound() const {
     return round;
 }
 
-/* Sets the current round.
-   newRound: int - the new round number */
+// Sets the current round (int).
 void Game::setRound(int newRound) {
     round = newRound;
 }
 
-/* Adds a player to the game.
-   player: const Player& - the player to add (a copy is stored) */
+// Adds a copy of a Player to the game.
 void Game::addPlayer(const Player& player) {
     players.push_back(player);
 }
 
-/* side: Side - the side of the board
-   Returns: Player& - the player sitting on that side
-   Throws: std::out_of_range if nobody sits on that side */
+// Returns the Player sitting on a Side. Throws std::out_of_range if nobody is there.
 Player& Game::getPlayer(Side side) {
     for (std::size_t i = 0; i < players.size(); ++i) {
         if (players[i].getSide() == side) {
@@ -33,10 +29,7 @@ Player& Game::getPlayer(Side side) {
     throw std::out_of_range("No player on that side");
 }
 
-/* Read-only version of getPlayer.
-   side: Side - the side of the board
-   Returns: const Player& - the player sitting on that side
-   Throws: std::out_of_range if nobody sits on that side */
+// Read-only version of getPlayer.
 const Player& Game::getPlayer(Side side) const {
     for (std::size_t i = 0; i < players.size(); ++i) {
         if (players[i].getSide() == side) {
@@ -46,64 +39,54 @@ const Player& Game::getPlayer(Side side) const {
     throw std::out_of_range("No player on that side");
 }
 
-/* Returns: const std::vector<Player>& - all players in turn order. */
+// Returns all players in turn order (std::vector<Player>).
 const std::vector<Player>& Game::getPlayers() const {
     return players;
 }
 
-/* Returns: const Card* - the card turned up before the current one (nullptr if none). */
+// Returns the card turned up before the current one (const Card*, nullptr if none).
 const Card* Game::getPreviousCard() const {
     return previousCard;
 }
 
-/* Returns: const Card* - the card turned up last (nullptr if none). */
+// Returns the card turned up last (const Card*, nullptr if none).
 const Card* Game::getCurrentCard() const {
     return currentCard;
 }
 
-/* The current card becomes the previous card and the new card becomes the current card.
-   card: const Card* - the card just turned up */
+// Makes the current card the previous one and card (const Card*) the new current card.
 void Game::setCurrentCard(const Card* card) {
     previousCard = currentCard;
     currentCard = card;
 }
 
-/* Clears the previous and current card (used at the start of a round). */
+// Clears the previous and current card at the start of a round.
 void Game::resetCards() {
     previousCard = nullptr;
     currentCard = nullptr;
 }
 
-/* Calls Board::getCard.
-   letter, number: const Letter&, const Number& - the position of the card
-   Returns: Card* - the card at that position
-   Throws: OutOfRange for an invalid position */
+// Returns the Card* at a position on the board. Throws OutOfRange for an invalid position.
 Card* Game::getCard(const Letter& letter, const Number& number) {
     return board.getCard(letter, number);
 }
 
-/* Calls Board::setCard.
-   letter, number: const Letter&, const Number& - the position
-   card: Card* - the card to put there
-   Throws: OutOfRange for an invalid position */
+// Puts a Card* at a position on the board. Throws OutOfRange for an invalid position.
 void Game::setCard(const Letter& letter, const Number& number, Card* card) {
     board.setCard(letter, number, card);
 }
 
-/* Returns: Board& - the board. */
+// Returns the Board.
 Board& Game::getBoard() {
     return board;
 }
 
-/* Returns: const Board& - the board (read only). */
+// Returns the Board (read only).
 const Board& Game::getBoard() const {
     return board;
 }
 
-/* Prints the round, the board and all players.
-   os: std::ostream& - the stream to print to
-   game: const Game& - the game to print
-   Returns: std::ostream& - the same stream */
+// Prints the round, the board and all players to os, and returns os.
 std::ostream& operator<<(std::ostream& os, const Game& game) {
     os << "\n===== Round " << game.getRound() + 1 << " of 7 =====\n\n";
     os << game.getBoard() << '\n';

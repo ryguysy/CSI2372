@@ -4,9 +4,8 @@
 
 #include <stdexcept>
 
-/* Checks the card just turned over. The first card of a round always matches.
-   game: const Game& - the game, used for its previous and current card
-   Returns: bool - true if the current card has the same animal or background as the previous card */
+/* Returns true if the current card of the Game has the same animal or background
+   as the previous card. The first card of a round always matches. */
 bool Rules::isValid(const Game& game) const {
     const Card* previous = game.getPreviousCard();
     const Card* current = game.getCurrentCard();
@@ -17,14 +16,12 @@ bool Rules::isValid(const Game& game) const {
         || FaceBackground(*previous) == FaceBackground(*current);
 }
 
-/* game: const Game& - the game
-   Returns: bool - true once 7 rounds have been played */
+// Returns true once 7 rounds of the Game have been played.
 bool Rules::gameOver(const Game& game) const {
     return game.getRound() >= 7;
 }
 
-/* game: const Game& - the game
-   Returns: bool - true if only one player is still active */
+// Returns true if only one player of the Game is still active.
 bool Rules::roundOver(const Game& game) const {
     const std::vector<Player>& players = game.getPlayers();
     int active = 0;
@@ -36,10 +33,8 @@ bool Rules::roundOver(const Game& game) const {
     return active <= 1;
 }
 
-/* Finds whose turn it is, going around the table in order and skipping inactive players.
-   game: const Game& - the game, used for its players
-   Returns: const Player& - the next active player
-   Throws: std::logic_error if no player is active */
+/* Returns the next active Player, going around the table in order.
+   Throws std::logic_error if no player is active. */
 const Player& Rules::getNextPlayer(const Game& game) {
     const std::vector<Player>& players = game.getPlayers();
     for (std::size_t tries = 0; tries < players.size(); ++tries) {
@@ -52,19 +47,15 @@ const Player& Rules::getNextPlayer(const Game& game) {
     throw std::logic_error("No active player");
 }
 
-/* Called at the start of every round. Base game: nothing to reset. */
+// Called at the start of each round. Nothing to reset in the base game.
 void Rules::startRound() {}
 
-/* pos: const Position& - a card position
-   Returns: bool - true if the current player may not choose it. Base game: always false. */
+// Returns true if the current player may not pick the Position. Never in the base game.
 bool Rules::isBlocked(const Position&) const {
     return false;
 }
 
-/* Uses the power of the card just turned over. Base game: cards have no powers.
-   game: Game& - the game
-   pos: const Position& - where the card was turned over
-   Returns: bool - true if the player must turn over another card (always false here) */
+// Uses the power of the card just turned over. Cards have no powers in the base game, so returns false.
 bool Rules::applyPower(Game&, const Position&) {
     return false;
 }
