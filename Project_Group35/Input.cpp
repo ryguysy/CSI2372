@@ -7,6 +7,10 @@
 #include <sstream>
 #include <stdexcept>
 
+/* Prints a prompt and reads one line.
+   prompt: const std::string& - the text to show
+   Returns: std::string - the line typed (without the newline)
+   Throws: std::runtime_error if the input has ended */
 std::string readLine(const std::string& prompt) {
     std::cout << prompt;
     std::string line;
@@ -16,6 +20,10 @@ std::string readLine(const std::string& prompt) {
     return line;
 }
 
+/* Asks until the user types a whole number in a range.
+   prompt: const std::string& - the text to show
+   min, max: int - the smallest and largest allowed values
+   Returns: int - the number typed */
 int readInt(const std::string& prompt, int min, int max) {
     while (true) {
         std::istringstream in(readLine(prompt));
@@ -28,6 +36,9 @@ int readInt(const std::string& prompt, int min, int max) {
     }
 }
 
+/* Asks a yes/no question until the user types y or n.
+   prompt: const std::string& - the question to show
+   Returns: bool - true for y, false for n */
 bool readYesNo(const std::string& prompt) {
     while (true) {
         const std::string answer = readLine(prompt + " (y/n): ");
@@ -37,6 +48,9 @@ bool readYesNo(const std::string& prompt) {
     }
 }
 
+/* Asks until the user types a card position such as B4 (not the empty centre C3).
+   prompt: const std::string& - the text to show
+   Returns: Position - the position typed */
 Position readPosition(const std::string& prompt) {
     while (true) {
         const std::string text = readLine(prompt);
@@ -51,6 +65,11 @@ Position readPosition(const std::string& prompt) {
     }
 }
 
+/* Asks until the user types a position that passes a check.
+   prompt: const std::string& - the text to show
+   allowed: function taking a Position and returning bool - true if the position may be chosen
+   error: const std::string& - the message shown when the position is not allowed
+   Returns: Position - the position typed */
 Position readPosition(const std::string& prompt,
                       const std::function<bool(const Position&)>& allowed,
                       const std::string& error) {
@@ -63,6 +82,9 @@ Position readPosition(const std::string& prompt,
     }
 }
 
+/* Converts a position to text.
+   pos: const Position& - the position
+   Returns: std::string - e.g. "B4" */
 std::string toString(const Position& pos) {
     return std::string(1, static_cast<char>('A' + pos.letter)) + static_cast<char>('1' + pos.number);
 }

@@ -1,6 +1,7 @@
 /* DeckFactory.h - abstract factory template for a deck of Card or Rubis.
    Template: the method definitions go in this header, so there is no .cpp.
-   The deck owns its cards/rubis and deletes them when it is destroyed. */
+   The deck owns its cards/rubis and deletes them when it is destroyed.
+   C: the type of item in the deck (Card or Rubis) */
 
 #ifndef DECKFACTORY_H
 #define DECKFACTORY_H
@@ -12,32 +13,38 @@
 template <class C>
 class DeckFactory {
 public:
-    /* Deletes every card/rubis the deck created. */
-    virtual ~DeckFactory() {
-        for (C* item : items) {
-            delete item;
-        }
-    }
+    /* Pure virtual: makes DeckFactory abstract. Defined below to delete the items. */
+    virtual ~DeckFactory() = 0;
 
-    /* Shuffles the cards still in the deck (must compile as C++14 for std::random_shuffle). */
+    /* Shuffles the cards/rubis still in the deck.
+       Uses std::random_shuffle, so the program must be compiled as C++14. */
     void shuffle() {
         std::random_shuffle(items.begin() + next, items.end());
     }
 
-    /* Returns the next card/rubis, or nullptr if the deck is empty. */
+    /* Deals the next card/rubis.
+       Returns: C* - the next item, or nullptr if the deck is empty */
     C* getNext() {
         return isEmpty() ? nullptr : items[next++];
     }
 
-    /* Returns true if there are no more cards/rubis to deal. */
+    /* Returns: bool - true if there are no more cards/rubis to deal. */
     bool isEmpty() const {
         return next >= items.size();
     }
 
 protected:
-    DeckFactory() = default; // protected: only CardDeck/RubisDeck can build a deck
+    DeckFactory() = default; // only CardDeck/RubisDeck can build a deck
     std::vector<C*> items;   // the cards or rubis in the deck
     std::size_t next = 0;    // index of the next item getNext() returns
 };
+
+/* Deletes every card/rubis the deck created. */
+template <class C>
+DeckFactory<C>::~DeckFactory() {
+    for (C* item : items) {
+        delete item;
+    }
+}
 
 #endif

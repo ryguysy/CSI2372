@@ -14,11 +14,12 @@ const std::string FACE_DOWN = "zzz";
 
 }
 
-/* Fills every position except the centre with a card from the shuffled deck.
-   Throws NoMoreCards if the deck runs out. */
+/* Creates the board: fills every position except the centre with a card
+   from the shuffled CardDeck. All cards start face down.
+   Throws: NoMoreCards if the deck runs out of cards */
 Board::Board() : displayMode(std::make_shared<BoardDisplay>()) {
     for (std::string& row : display) {
-        row = std::string(DISPLAY_ROWS, ' ');
+        row = std::string(DISPLAY_WIDTH, ' ');
     }
     CardDeck& deck = CardDeck::make_CardDeck();
     deck.shuffle();
@@ -31,14 +32,17 @@ Board::Board() : displayMode(std::make_shared<BoardDisplay>()) {
     }
 }
 
-/* Returns true if the position is on the grid and is not the empty centre. */
+/* Checks whether a row/column is a card position.
+   row: int - the row (0 = A ... 4 = E)
+   col: int - the column (0 = 1 ... 4 = 5)
+   Returns: bool - false if outside the grid or at the empty centre C3 */
 bool Board::isValidPosition(int row, int col) {
     const int centre = SIZE / 2;
     const bool inGrid = row >= 0 && row < SIZE && col >= 0 && col < SIZE;
     return inGrid && !(row == centre && col == centre);
 }
 
-/* Returns the 24 card positions, row by row (A1, A2, ..., E5). */
+/* Returns: const std::vector<Position>& - the 24 card positions, row by row (A1, A2, ..., E5). */
 const std::vector<Position>& Board::allPositions() {
     static const std::vector<Position> positions = [] {
         std::vector<Position> result;
@@ -54,20 +58,27 @@ const std::vector<Position>& Board::allPositions() {
     return positions;
 }
 
-/* Throws OutOfRange if the position is not a card position. */
+/* Checks a position.
+   letter, number: const Letter&, const Number& - the position to check
+   Throws: OutOfRange if it is not a card position */
 void Board::checkRange(const Letter& letter, const Number& number) {
     if (!isValidPosition(letter, number)) {
         throw OutOfRange();
     }
 }
 
-/* Returns true if the card at the position is face up. */
+/* letter, number: const Letter&, const Number& - the position of the card
+   Returns: bool - true if the card is face up
+   Throws: OutOfRange for an invalid position */
 bool Board::isFaceUp(const Letter& letter, const Number& number) const {
     checkRange(letter, number);
     return faceUp[letter][number];
 }
 
-/* Turns the card face up. Returns false if it was already face up. */
+/* Turns a card face up.
+   letter, number: const Letter&, const Number& - the position of the card
+   Returns: bool - false if the card was already face up
+   Throws: OutOfRange for an invalid position */
 bool Board::turnFaceUp(const Letter& letter, const Number& number) {
     if (isFaceUp(letter, number)) {
         return false;
@@ -78,7 +89,10 @@ bool Board::turnFaceUp(const Letter& letter, const Number& number) {
     return true;
 }
 
-/* Turns the card face down. Returns false if it was already face down. */
+/* Turns a card face down.
+   letter, number: const Letter&, const Number& - the position of the card
+   Returns: bool - false if the card was already face down
+   Throws: OutOfRange for an invalid position */
 bool Board::turnFaceDown(const Letter& letter, const Number& number) {
     if (!isFaceUp(letter, number)) {
         return false;
@@ -91,19 +105,27 @@ bool Board::turnFaceDown(const Letter& letter, const Number& number) {
     return true;
 }
 
-/* Returns the card at the position. */
+/* letter, number: const Letter&, const Number& - the position of the card
+   Returns: Card* - the card at that position
+   Throws: OutOfRange for an invalid position */
 Card* Board::getCard(const Letter& letter, const Number& number) {
     checkRange(letter, number);
     return cards[letter][number];
 }
 
-/* Returns the card at the position (read only). */
+/* Read-only version of getCard.
+   letter, number: const Letter&, const Number& - the position of the card
+   Returns: const Card* - the card at that position
+   Throws: OutOfRange for an invalid position */
 const Card* Board::getCard(const Letter& letter, const Number& number) const {
     checkRange(letter, number);
     return cards[letter][number];
 }
 
-/* Puts a card at the position. */
+/* Puts a card at a position (its face-up/face-down state does not change).
+   letter, number: const Letter&, const Number& - the position
+   card: Card* - the card to put there
+   Throws: OutOfRange for an invalid position */
 void Board::setCard(const Letter& letter, const Number& number, Card* card) {
     checkRange(letter, number);
     cards[letter][number] = card;
@@ -117,27 +139,30 @@ void Board::allFacesDown() {
     }
 }
 
-/* Returns one of the 19 rows of the screen display. */
+/* row: int - the display row (0-18)
+   Returns: const std::string& - that row of the screen display */
 const std::string& Board::getDisplayRow(int row) const {
     return display[row];
 }
 
-/* Returns the face-up positions in the order they were turned up. */
+/* Returns: const std::vector<Position>& - the face-up positions in the order they were turned up. */
 const std::vector<Position>& Board::getFaceUpPositions() const {
     return faceUpOrder;
 }
 
-/* Returns the object that prints this board. */
+/* Returns: const BoardDisplay& - the object that prints this board. */
 const BoardDisplay& Board::getDisplay() const {
     return *displayMode;
 }
 
-/* Changes how the board is printed. */
+/* Changes how the board is printed.
+   newDisplay: std::shared_ptr<const BoardDisplay> - BoardDisplay or ExpertBoardDisplay */
 void Board::setDisplay(std::shared_ptr<const BoardDisplay> newDisplay) {
     displayMode = newDisplay;
 }
 
-/* Redraws the 3x3 block of one card in the display rows. */
+/* Redraws the 3x3 block of one card in the display rows.
+   letter, number: const Letter&, const Number& - the position of the card */
 void Board::updateDisplay(const Letter& letter, const Number& number) {
     const Card* card = cards[letter][number];
     for (int row = 0; row < CARD_WIDTH; ++row) {
@@ -146,7 +171,10 @@ void Board::updateDisplay(const Letter& letter, const Number& number) {
     }
 }
 
-/* Prints the board using its current display mode. */
+/* Prints the board using its current display mode.
+   os: std::ostream& - the stream to print to
+   board: const Board& - the board to print
+   Returns: std::ostream& - the same stream */
 std::ostream& operator<<(std::ostream& os, const Board& board) {
     board.getDisplay().print(os, board);
     return os;

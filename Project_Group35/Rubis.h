@@ -4,6 +4,7 @@
 #define RUBIS_H
 
 #include <iostream>
+#include <string>
 
 class Rubis {
     friend class RubisDeck;
@@ -15,5 +16,9 @@ private:
 };
 
 std::ostream& operator<<(std::ostream&, const Rubis&);
+
+/* Returns a ruby count as text with the right plural, e.g. "1 ruby" or "3 rubies".
+   count: int - the number of rubies */
+std::string rubiesText(int count);
 
 #endif

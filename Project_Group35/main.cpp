@@ -19,8 +19,6 @@
 
 namespace {
 
-const int NUM_ROUNDS = 7;
-
 // Sides are given to players in this order.
 const Side seatingOrder[] = { Side::top, Side::bottom, Side::left, Side::right };
 
@@ -32,7 +30,8 @@ const Position cardsInFront[4][3] = {
     { { B, Five }, { C, Five }, { D, Five } },   // right
 };
 
-/* Asks for the players' names and adds them to the game. */
+/* Asks for the number of players and their names, and adds them to the game.
+   game: Game& - the game to add the players to */
 void addPlayers(Game& game) {
     const int count = readInt("Number of players (2-4): ", 2, 4);
     for (int i = 0; i < count; ++i) {
@@ -46,7 +45,8 @@ void hideScreen() {
     std::cout << std::string(60, '\n');
 }
 
-/* Shows each player, one at a time, the 3 cards in front of them. */
+/* Shows each player, one at a time, the 3 cards in front of them, then turns them back down.
+   game: Game& - the game */
 void revealCardsInFront(Game& game) {
     Board& board = game.getBoard();
     for (const Player& player : game.getPlayers()) {
@@ -62,7 +62,10 @@ void revealCardsInFront(Game& game) {
     }
 }
 
-/* Returns true if the player has at least one face-down card they are allowed to pick. */
+/* Checks whether there is a face-down card the current player is allowed to pick.
+   game: const Game& - the game
+   rules: const Rules& - the rules, used to check for blocked cards
+   Returns: bool - true if at least one card can be picked */
 bool hasCardToPick(const Game& game, const Rules& rules) {
     const Board& board = game.getBoard();
     const std::vector<Position>& positions = Board::allPositions();
@@ -71,7 +74,11 @@ bool hasCardToPick(const Game& game, const Rules& rules) {
     });
 }
 
-/* Asks the player for a face-down card that is not blocked. */
+/* Asks the player for a face-down card that is not blocked.
+   game: const Game& - the game
+   rules: const Rules& - the rules, used to check for blocked cards
+   player: const Player& - the player choosing
+   Returns: Position - the chosen card */
 Position pickCard(const Game& game, const Rules& rules, const Player& player) {
     const Board& board = game.getBoard();
     return readPosition(player.getName() + ", choose a card to turn over (e.g. B4): ",
@@ -79,8 +86,11 @@ Position pickCard(const Game& game, const Rules& rules, const Player& player) {
         "That card is already face up or is blocked. Choose another one.");
 }
 
-/* One player's turn. They turn over a card; if it does not match they are out.
-   A crab makes them turn over another card straight away. */
+/* Plays one player's turn. The player turns over a card; if it does not match they are out.
+   If the card has a power (expert rules) it is used, and a crab makes the player go again.
+   game: Game& - the game
+   rules: Rules& - the rules
+   player: Player& - the player whose turn it is */
 void playTurn(Game& game, Rules& rules, Player& player) {
     bool playAgain = true;
     while (playAgain && player.isActive()) {
@@ -94,29 +104,36 @@ void playTurn(Game& game, Rules& rules, Player& player) {
         game.getBoard().turnFaceUp(pos.letter, pos.number);
         game.setCurrentCard(game.getCard(pos.letter, pos.number));
 
-        if (rules.isValid(game)) {
-            std::cout << game.getBoard() << '\n';
-            playAgain = rules.applyPower(game, pos);
-        } else {
+        if (!rules.isValid(game)) {
             std::cout << "No match: " << player.getName() << " is out of this round.\n";
             player.setActive(false);
         }
         std::cout << game;
+        if (player.isActive()) {
+            playAgain = rules.applyPower(game, pos);
+        }
     }
 }
 
-/* Plays one round until a single player is left, then gives that player rubies. */
+/* Finds the only player still active at the end of a round.
+   game: Game& - the game
+   Returns: Player& - the round winner */
+Player& roundWinner(Game& game) {
+    const std::vector<Player>& players = game.getPlayers();
+    const auto winner = std::find_if(players.begin(), players.end(),
+        [](const Player& p) { return p.isActive(); });
+    return game.getPlayer(winner->getSide());
+}
+
+/* Plays one round until a single player is left, then gives that player a rubis.
+   game: Game& - the game
+   rules: Rules& - the rules */
 void playRound(Game& game, Rules& rules) {
     game.getBoard().allFacesDown();
-    for (Side side : seatingOrder) {
-        try {
-            game.getPlayer(side).setActive(true);
-        } catch (const std::out_of_range&) {
-            // nobody sits on this side
-        }
+    for (const Player& player : game.getPlayers()) {
+        game.getPlayer(player.getSide()).setActive(true);
     }
-    game.setCurrentCard(nullptr); // clear the current card...
-    game.setCurrentCard(nullptr); // ...and the previous card
+    game.resetCards();
     rules.startRound();
 
     revealCardsInFront(game);
@@ -127,15 +144,15 @@ void playRound(Game& game, Rules& rules) {
         playTurn(game, rules, game.getPlayer(next.getSide()));
     }
 
-    const Player& winner = rules.getNextPlayer(game);
-    Rubis* rubis = RubisDeck::make_RubisDeck().getNext();
-    game.getPlayer(winner.getSide()).addRubis(*rubis);
+    Player& winner = roundWinner(game);
+    winner.addRubis(*RubisDeck::make_RubisDeck().getNext());
     std::cout << '\n' << winner.getName() << " wins round " << game.getRound() + 1 << "!\n";
     readLine("Press Enter to continue...");
     game.setRound(game.getRound() + 1);
 }
 
-/* Prints all players from fewest to most rubies, then the winner(s). */
+/* Prints all players from fewest to most rubies, then the winner(s).
+   game: const Game& - the finished game */
 void printResults(const Game& game) {
     std::vector<Player> players = game.getPlayers();
     std::stable_sort(players.begin(), players.end(),
@@ -154,11 +171,13 @@ void printResults(const Game& game) {
             std::cout << ' ' << player.getName();
         }
     }
-    std::cout << " with " << best << " rubies!\n";
+    std::cout << " with " << rubiesText(best) << "!\n";
 }
 
 }
 
+/* Sets up the game from the user's choices and runs the main game loop.
+   Returns: int - 0 if the game finished normally, 1 on an error */
 int main() {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     try {

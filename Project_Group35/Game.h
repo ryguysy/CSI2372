@@ -19,6 +19,7 @@ public:
     const Card* getPreviousCard() const;
     const Card* getCurrentCard() const;
     void setCurrentCard(const Card*);
+    void resetCards(); // clears the previous and current card
     Card* getCard(const Letter&, const Number&);
     void setCard(const Letter&, const Number&, Card*);
     Board& getBoard();

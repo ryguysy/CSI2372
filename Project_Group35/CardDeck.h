@@ -11,6 +11,8 @@ public:
     static CardDeck& make_CardDeck();
 private:
     CardDeck();
+    CardDeck(const CardDeck&) = delete;            // no copies: there is only one deck
+    CardDeck& operator=(const CardDeck&) = delete;
 };
 
 #endif

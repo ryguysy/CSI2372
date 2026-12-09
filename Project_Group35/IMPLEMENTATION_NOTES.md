@@ -23,8 +23,8 @@ removed in C++17. With g++ it produces a "deprecated" warning, which is expected
 |---|---|
 | `Card` | One animal on one background. Private constructor; only `CardDeck` (friend) creates cards. `operator()(row)` returns one row of the 3x3 display. Converts to `FaceAnimal` and `FaceBackground`. |
 | `Rubis` | A reward worth 1–4 rubies. Private constructor; only `RubisDeck` (friend) creates them. Converts to `int`. |
-| `DeckFactory<C>` | Abstract deck template. Stores the items in a `std::vector<C*>` and an index `next`. `getNext()` returns the next item or `nullptr`; `shuffle()` uses `std::random_shuffle`. The constructor is protected, so only subclasses can make a deck. The deck owns its items and deletes them in its destructor. |
-| `CardDeck` | Builds all 25 animal/background combinations. `make_CardDeck()` returns a function-local `static`, so the same deck is returned every time (singleton). |
+| `DeckFactory<C>` | Abstract deck template. Stores the items in a `std::vector<C*>` and an index `next`. `getNext()` returns the next item or `nullptr`; `shuffle()` uses `std::random_shuffle`. The destructor is pure virtual, which makes the class abstract, and the constructor is protected. The deck owns its items and deletes them in its destructor. |
+| `CardDeck` | Builds all 25 animal/background combinations. `make_CardDeck()` returns a function-local `static`, so the same deck is returned every time (singleton). The constructor is private and the copy constructor and assignment are deleted, so no other `CardDeck` can exist. |
 | `RubisDeck` | Builds the 7 rubis cards (three 1s, two 2s, one 3, one 4). Singleton like `CardDeck`. |
 | `Board` | Holds a 5x5 grid of `Card*`, a matching grid of face-up flags, and the 19 strings of the screen display. Every method that changes a card or its state redraws that card's 3x3 block in the display strings. Invalid positions (outside the grid or the empty centre C3) throw `OutOfRange`. |
 | `BoardDisplay` / `ExpertBoardDisplay` | How the board is printed (see "Expert display mode"). |
@@ -44,7 +44,7 @@ private/protected members. The changes made were:
   checks. This is required: `Rules::isValid(const Game&)` can only call `const` methods
   on the game.
 - **Getters/setters added**: `Player::getDisplayMode`, `Game::setRound`,
-  `Game::getPlayers`, `Game::getBoard`, `Board::getDisplayRow`,
+  `Game::getPlayers`, `Game::getBoard`, `Game::resetCards`, `Board::getDisplayRow`,
   `Board::getFaceUpPositions`, `Board::setDisplay`, and `const` versions of
   `Game::getPlayer` and `Board::getCard`.
 - **`Player(name, side)` constructor** added.
@@ -78,7 +78,7 @@ The specification asks to avoid `switch`/branching where possible:
    order top, bottom, left, right.
 2. While `Rules::gameOver` is false, play a round:
    - turn all cards face down and make every player active;
-   - clear the current and previous card;
+   - clear the current and previous card (`Game::resetCards`);
    - let each player secretly look at the 3 cards in front of them;
    - while `Rules::roundOver` is false, the next player takes a turn;
    - the last active player draws a rubis from the `RubisDeck`.
@@ -101,6 +101,9 @@ The specification asks to avoid `switch`/branching where possible:
   is shuffled and the last card is simply never dealt.
 - **Rubies**: there are exactly 7 rubis cards for 7 rounds, so each round winner draws one
   and the deck never runs out. The total handed out is always 14.
+- **Output after a turn**: the game (board and players) is printed once after each card is
+  turned over. The octopus and penguin powers change the board, so the board is printed
+  again after they are used.
 - **Ties**: if several players finish with the most rubies, they are all listed as winners.
 - **`getRound()`** returns 0–6 during play and becomes 7 after the last round, which is
   what `Rules::gameOver` checks.

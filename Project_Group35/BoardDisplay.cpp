@@ -12,7 +12,9 @@ const std::string MARGIN = "    "; // space for the row letter on the left
 
 }
 
-/* Prints the full grid with row letters on the left and column numbers below. */
+/* Prints the full grid with row letters on the left and column numbers below.
+   os: std::ostream& - the stream to print to
+   board: const Board& - the board to print */
 void BoardDisplay::print(std::ostream& os, const Board& board) const {
     for (int row = 0; row < Board::DISPLAY_ROWS; ++row) {
         const bool middleOfCard = row % 4 == 1;
@@ -22,7 +24,9 @@ void BoardDisplay::print(std::ostream& os, const Board& board) const {
     os << '\n' << MARGIN << " 1   2   3   4   5\n";
 }
 
-/* Prints only the face-up cards, side by side, with their positions underneath. */
+/* Prints only the face-up cards, side by side, with their positions underneath.
+   os: std::ostream& - the stream to print to
+   board: const Board& - the board to print */
 void ExpertBoardDisplay::print(std::ostream& os, const Board& board) const {
     const std::vector<Position>& positions = board.getFaceUpPositions();
     for (int row = 0; row < 3; ++row) {

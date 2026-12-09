@@ -11,6 +11,8 @@ public:
     static RubisDeck& make_RubisDeck();
 private:
     RubisDeck();
+    RubisDeck(const RubisDeck&) = delete;            // no copies: there is only one deck
+    RubisDeck& operator=(const RubisDeck&) = delete;
 };
 
 #endif

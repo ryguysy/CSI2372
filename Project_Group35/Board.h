@@ -27,7 +27,8 @@ class Board {
 public:
     static const int SIZE = 5;          // 5x5 grid
     static const int NUM_CARDS = 24;    // every position except the centre
-    static const int DISPLAY_ROWS = 19; // 5 cards x 3 rows + 4 blank rows
+    static const int DISPLAY_ROWS = 19;  // 5 cards x 3 rows + 4 blank rows
+    static const int DISPLAY_WIDTH = 19; // 5 cards x 3 characters + 4 spaces
 
     Board();
     bool isFaceUp(const Letter&, const Number&) const;
